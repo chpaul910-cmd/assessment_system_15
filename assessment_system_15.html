@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>面試評估系統 | 好晴天身心診所</title>
+<style>
+:root{
+  --bg:#F4F5F7;--card:#FFFFFF;--navy:#1B3A5C;--navy-dark:#102843;--navy-light:#2C5282;
+  --navy-pale:#E8EFF8;--accent:#C9973A;--accent-pale:#FDF3E0;--text:#1A1E2A;
+  --text-mid:#4A5468;--text-light:#8A93A6;--border:#DDE1E9;--border-soft:#ECEEF3;
+  --green:#2D7A4F;--green-pale:#E4F1EA;--amber:#A06B10;--amber-pale:#FDF3E0;
+  --red:#9B312B;--red-pale:#FBEAE8;--shadow:rgba(27,58,92,0.07);--radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'PingFang TC','Microsoft JhengHei','Heiti TC',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:740px;margin:0 auto;padding:40px 20px 80px}
+.site-hdr{text-align:center;margin-bottom:40px}
+.site-hdr .logo{font-weight:900;font-size:1rem;color:var(--navy-dark);letter-spacing:.1em;margin-bottom:6px}
+.site-hdr h1{font-weight:900;font-size:2rem;color:var(--navy-dark);letter-spacing:.02em;line-height:1.25}
+.site-hdr .sub{font-size:.85rem;color:var(--text-light);margin-top:10px;letter-spacing:.08em}
+.site-hdr .divider{width:40px;height:2px;background:var(--accent);margin:14px auto 0;border-radius:99px}
+.page{display:none}
+.page.active{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 30px;margin-bottom:18px;box-shadow:0 2px 8px var(--shadow)}
+.card-title{font-weight:700;font-size:1.1rem;color:var(--navy-dark);margin-bottom:6px}
+.card-sub{font-size:.88rem;color:var(--text-mid);line-height:1.65}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:480px){.role-grid,.info-grid,.compare-grid{grid-template-columns:1fr}}
+.role-btn{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:24px 20px;cursor:pointer;text-align:left;transition:all .2s;font-family:inherit}
+.role-btn:hover{border-color:var(--navy-light);box-shadow:0 4px 16px var(--shadow)}
+.role-btn.selected{border-color:var(--navy);background:var(--navy-pale)}
+.role-btn .rb-icon{font-size:2rem;margin-bottom:10px}
+.role-btn .rb-title{font-size:1rem;font-weight:700;color:var(--navy-dark);margin-bottom:4px}
+.role-btn .rb-desc{font-size:.82rem;color:var(--text-mid);line-height:1.5}
+.role-btn .rb-meta{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.role-btn .rb-tag{font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--navy-pale);color:var(--navy)}
+.role-btn.selected .rb-tag{background:var(--navy);color:#fff}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.fld label{display:block;font-size:.8rem;font-weight:600;color:var(--text-mid);margin-bottom:6px;letter-spacing:.03em}
+.fld input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:.95rem;font-family:inherit;color:var(--text);background:#FAFBFD;transition:border-color .15s}
+.fld input:focus{outline:none;border-color:var(--navy-light);background:#fff}
+.prog-wrap{position:sticky;top:0;z-index:10;background:rgba(244,245,247,.96);backdrop-filter:blur(10px);padding:14px 0 12px;margin:0 -20px 22px;padding-left:20px;padding-right:20px;border-bottom:1px solid var(--border-soft)}
+.prog-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.8rem;color:var(--text-mid);font-weight:500}
+.prog-info .pnum{font-weight:700;color:var(--navy)}
+.prog-bar{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--navy-light),var(--navy));width:0%;transition:width .3s;border-radius:99px}
+.section-badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--navy);background:var(--navy-pale);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.q-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;transition:all .2s;box-shadow:0 1px 3px var(--shadow)}
+.q-card.answered{border-color:var(--navy);background:#FCFDFF}
+.q-head{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}
+.q-num{background:var(--navy);color:#fff;font-weight:700;width:30px;height:30px;min-width:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.82rem}
+.q-text{font-size:.95rem;font-weight:500;color:var(--text);flex:1}
+.q-img{margin:8px 0 14px 40px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;display:flex;justify-content:center}
+.q-img svg{max-width:100%;height:auto}
+.opts-likert{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.opt-btn{background:#FAFBFC;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 4px;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center}
+.opt-btn:hover{border-color:var(--navy-light);background:#fff;transform:translateY(-1px)}
+.opt-btn.selected{background:var(--navy-pale);border-color:var(--navy)}
+.opt-btn .val{font-size:1rem;font-weight:700;color:var(--text-light)}
+.opt-btn .lbl{font-size:.67rem;color:#6B7280;line-height:1.2}
+.opt-btn.selected .val{color:var(--navy-dark)}
+.opt-btn.selected .lbl{color:var(--navy);font-weight:600}
+.opts-mc{display:flex;flex-direction:column;gap:7px}
+.mc-btn{background:#FAFBFC;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 16px;cursor:pointer;text-align:left;font-family:inherit;font-size:.92rem;color:var(--text);transition:all .15s;display:flex;align-items:center;gap:10px}
+.mc-btn:hover{border-color:var(--navy-light);background:#fff}
+.mc-btn.selected{background:var(--navy-pale);border-color:var(--navy);color:var(--navy-dark);font-weight:500}
+.mc-letter{font-weight:700;font-size:.82rem;min-width:20px;color:var(--text-light)}
+.mc-btn.selected .mc-letter{color:var(--navy)}
+.nav-btns{display:flex;gap:12px;margin-top:24px}
+.btn-primary{flex:1;background:var(--navy);color:#fff;border:none;border-radius:var(--radius-sm);padding:15px;font-size:.98rem;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;transition:all .2s;box-shadow:0 4px 12px rgba(27,58,92,.2)}
+.btn-primary:hover{background:var(--navy-dark);transform:translateY(-1px)}
+.btn-sec{background:transparent;border:1.5px solid var(--navy);color:var(--navy);border-radius:var(--radius-sm);padding:14px 22px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-sec:hover{background:var(--navy);color:#fff}
+.section-transition{background:linear-gradient(135deg,var(--navy-pale),#EBF1FA);border:1px solid var(--border);border-radius:var(--radius);padding:30px;text-align:center;margin-bottom:20px}
+.st-icon{font-size:2.5rem;margin-bottom:12px}
+.st-title{font-weight:700;font-size:1.2rem;color:var(--navy-dark);margin-bottom:8px}
+.st-desc{font-size:.88rem;color:var(--text-mid);line-height:1.6;max-width:420px;margin:0 auto 20px}
+/* Timer */
+.timer-wrap{display:flex;align-items:center;gap:6px;background:var(--navy-pale);border:1px solid var(--border);border-radius:99px;padding:4px 12px;color:var(--navy);transition:all .3s}
+.timer-wrap.warn{background:#FDF3E0;border-color:#D4AA70;color:#854F0B}
+.timer-wrap.danger{background:#FBEAE8;border-color:#D4A0A0;color:#9B312B;animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@media print{body{background:#fff}}
+@media(max-width:480px){.q-img{margin-left:0}.opts-likert{gap:4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="site-hdr">
+  <div class="logo">好晴天身心診所</div>
+  <h1>面試評估系統</h1>
+  <div class="sub">INTERVIEW ASSESSMENT SYSTEM</div>
+  <div class="divider"></div>
+</div>
+
+<!-- PAGE 0: 版本選擇 -->
+<div class="page active" id="page-role">
+  <div class="card">
+    <div class="card-title">請選擇應徵類型</div>
+    <div class="card-sub">請依您的應徵身份選擇對應的測驗版本，系統將自動載入對應題目與時間設定。</div>
+    <div class="role-grid">
+      <button class="role-btn" id="btn-fulltime" onclick="selectRole('fulltime')">
+        <div class="rb-icon">🏥</div>
+        <div class="rb-title">正職應徵者</div>
+        <div class="rb-desc">適用全職正式員工職缺，包含完整認知能力評估。</div>
+        <div class="rb-meta">
+          <span class="rb-tag">WTI 55題</span>
+          <span class="rb-tag">邏輯 50題 / 25分鐘</span>
+        </div>
+      </button>
+      <button class="role-btn" id="btn-parttime" onclick="selectRole('parttime')">
+        <div class="rb-icon">🩺</div>
+        <div class="rb-title">兼職應徵者</div>
+        <div class="rb-desc">適用兼職、支援或約聘職缺，採用精簡版評估。</div>
+        <div class="rb-meta">
+          <span class="rb-tag">WTI 55題</span>
+          <span class="rb-tag">邏輯 20題 / 10分鐘</span>
+        </div>
+      </button>
+    </div>
+  </div>
+  <button class="btn-primary" id="btn-role-next" style="opacity:.5;pointer-events:none" onclick="goToInfo()">下一步：填寫基本資料</button>
+</div>
+
+<!-- PAGE 1: 基本資料 -->
+<div class="page" id="page-info">
+  <div class="card">
+    <div class="card-title">基本資料</div>
+    <div class="card-sub">測驗結果將標示您的姓名與應徵職務，供主管參考。</div>
+    <div class="info-grid">
+      <div class="fld"><label>姓名</label><input type="text" id="inp-name" placeholder="請填寫您的姓名（必填）" oninput="this.style.borderColor='';this.style.background='';"></div>
+      <div class="fld"><label>應徵職務</label><input type="text" id="inp-role" placeholder="例：護理師、行政人員"></div>
+    </div>
+  </div>
+  <div class="card" style="background:var(--navy-pale);border-color:var(--navy)">
+    <div class="card-sub" style="color:var(--navy)">
+      📝 <strong>填答說明：</strong>測驗共分兩段，先完成氣質測驗（55題），再進行邏輯測驗（有時間限制）。<br>
+      請依實際狀況誠實作答，結果僅供主管內部參考。
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-sec" onclick="goPage('page-role')">← 返回</button>
+    <button class="btn-primary" onclick="startWTI()">開始氣質測驗 →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: WTI 測驗 -->
+<div class="page" id="page-wti">
+  <div class="prog-wrap">
+    <div class="prog-info">
+      <span>第一段：氣質測驗（25 分鐘）</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span><span class="pnum" id="wti-done">0</span> / 55 題完成</span>
+        <div id="wti-timer-wrap" class="timer-wrap">
+          <span style="font-size:.75rem;font-weight:600">⏱ 剩餘</span>
+          <span id="wti-timer-display" style="font-size:1rem;font-weight:800;min-width:48px;text-align:right">--:--</span>
+        </div>
+      </div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="wti-fill"></div></div>
+  </div>
+  <div class="section-badge">📋 工作氣質評估（WTI）· 55 題</div>
+  <div id="wti-area"></div>
+  <div class="nav-btns">
+    <button class="btn-sec" onclick="submitEarly()">提前送出測驗</button>
+    <button class="btn-primary" onclick="goToLogicIntro()">繼續邏輯測驗 →</button>
+  </div>
+</div>
+
+<!-- PAGE 3: 邏輯測驗說明 -->
+<div class="page" id="page-logic-intro">
+  <div class="section-transition">
+    <div class="st-icon">✅</div>
+    <div class="st-title">氣質測驗已完成</div>
+    <div class="st-desc">接下來是第二段：邏輯能力測驗。<br>共 <span id="logic-q-count"></span> 題，時間限制 <span id="logic-time"></span> 分鐘。<br>時間到將<strong>自動送出</strong>，請不要在單題上停留太久。</div>
+    <button class="btn-primary" style="max-width:280px;margin:0 auto;display:block" onclick="startLogic()">開始邏輯測驗 →</button>
+  </div>
+</div>
+
+<!-- PAGE 4: 邏輯測驗 -->
+<div class="page" id="page-logic">
+  <div class="prog-wrap">
+    <div class="prog-info">
+      <span>第二段：邏輯測驗</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span><span class="pnum" id="logic-done">0</span> / <span id="logic-total-label">50</span> 題完成</span>
+        <div id="logic-timer-wrap" class="timer-wrap">
+          <span style="font-size:.75rem;font-weight:600">⏱ 剩餘</span>
+          <span id="logic-timer-display" style="font-size:1rem;font-weight:800;min-width:48px;text-align:right">--:--</span>
+        </div>
+      </div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="logic-fill"></div></div>
+  </div>
+  <div class="section-badge">🧠 邏輯能力分析</div>
+  <div id="logic-area"></div>
+  <div class="nav-btns">
+    <button class="btn-sec" onclick="submitEarly()">提前送出測驗</button>
+    <button class="btn-primary" onclick="submitAssessment()">送出測驗 →</button>
+  </div>
+</div>
+
+<!-- PAGE 5: 感謝頁（面試者看到） -->
+<div class="page" id="page-result">
+  <div style="text-align:center;padding:60px 20px">
+    <div style="font-size:3.5rem;margin-bottom:20px">✅</div>
+    <h2 style="font-size:1.5rem;color:var(--navy-dark);margin-bottom:12px;font-weight:900">測驗已完成，感謝您的填寫</h2>
+    <p style="color:var(--text-mid);font-size:.95rem;line-height:1.8">您的作答已記錄完畢。<br>請將裝置交還給面試官，謝謝。</p>
+    <div style="margin-top:30px;background:var(--navy-pale);border-radius:var(--radius);padding:16px 20px;display:inline-block;text-align:left;max-width:380px">
+      <div style="font-size:.8rem;color:var(--navy);font-weight:600;margin-bottom:6px">📋 測驗資訊</div>
+      <div style="font-size:.85rem;color:var(--text-mid);line-height:1.7" id="done-info"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+<script>
+const WTI_ITEMS = [
+  {id:1,dim:"A1",rev:false,text:"在團體討論中，我通常會主動扮演主持或協調的角色。"},
+  {id:2,dim:"A1",rev:false,text:"當任務需要有人帶頭分配工作，我願意承擔這個責任。"},
+  {id:3,dim:"A1",rev:true, text:"我不喜歡指揮別人做事，寧可自己默默完成。"},
+  {id:4,dim:"A1",rev:false,text:"如果同事工作上有疏失，我會直接但禮貌地提醒他改進。"},
+  {id:5,dim:"A1",rev:false,text:"我擅長督促一個團隊朝既定目標推進。"},
+  {id:6,dim:"A2",rev:false,text:"我能用清楚的論點，讓原本反對的人改變想法。"},
+  {id:7,dim:"A2",rev:false,text:"向別人推薦自己認可的產品或服務時，我能讓對方產生興趣。"},
+  {id:8,dim:"A2",rev:true, text:"當別人立場很堅定時，我通常不會嘗試去說服他。"},
+  {id:9,dim:"A2",rev:false,text:"我能在面對質疑時，仍把自己的提案完整說明清楚。"},
+  {id:10,dim:"A2",rev:false,text:"我習慣用例子和故事，讓別人比較容易接受我的觀點。"},
+  {id:11,dim:"A3",rev:false,text:"我能很快地與新同事或陌生人建立輕鬆的相處氣氛。"},
+  {id:12,dim:"A3",rev:false,text:"當辦公室氣氛緊張時，我會試著緩和大家的情緒。"},
+  {id:13,dim:"A3",rev:true, text:"和不熟的人共事時，我會覺得不自在。"},
+  {id:14,dim:"A3",rev:false,text:"我能體會別人話裡沒說出口的感受。"},
+  {id:15,dim:"A3",rev:false,text:"同事或朋友遇到困擾時，常願意找我談。"},
+  {id:16,dim:"A4",rev:false,text:"在會議上，我能清楚地說出自己的想法。"},
+  {id:17,dim:"A4",rev:false,text:"我能把複雜的事情，用簡單的話講給別人聽。"},
+  {id:18,dim:"A4",rev:true, text:"當有人問我意見時，我常常一時說不出來。"},
+  {id:19,dim:"A4",rev:false,text:"面對一群人說話，我不會特別緊張。"},
+  {id:20,dim:"A4",rev:false,text:"我能用文字或口頭，把自己的情緒準確地描述出來。"},
+  {id:21,dim:"B", rev:false,text:"做選擇時，我經常會在兩個選項之間反覆來回。"},
+  {id:22,dim:"B", rev:false,text:"即使資料齊全，我還是常常難以下定決心。"},
+  {id:23,dim:"B", rev:true, text:"我能在有限時間內，果斷做出決定。"},
+  {id:24,dim:"B", rev:false,text:"做完決定之後，我常會擔心自己是不是選錯了。"},
+  {id:25,dim:"B", rev:false,text:"面對需要當下回應的問題，我會希望能再多想一下。"},
+  {id:26,dim:"C", rev:false,text:"我做事時會反覆檢查細節，確認沒有錯誤。"},
+  {id:27,dim:"C", rev:false,text:"即使是小錯誤，我也希望能找出原因並修正。"},
+  {id:28,dim:"C", rev:true, text:"只要大方向對，細節上的小瑕疵我不太在意。"},
+  {id:29,dim:"C", rev:false,text:"我能夠遵守嚴格的標準作業流程，並如實執行。"},
+  {id:30,dim:"C", rev:false,text:"我重視文件或數字的正確性，會逐項核對。"},
+  {id:31,dim:"D", rev:false,text:"重複性高的工作，我能長時間維持品質而不覺厭煩。"},
+  {id:32,dim:"D", rev:false,text:"我寧可每天做熟悉的事，也不喜歡常常變動。"},
+  {id:33,dim:"D", rev:true, text:"同時處理好幾種性質不同的工作，反而能讓我更有活力。"},
+  {id:34,dim:"D", rev:false,text:"穩定、規律的作息和流程，讓我做事比較安心。"},
+  {id:35,dim:"D", rev:true, text:"如果工作內容一成不變，我會感到無聊難耐。"},
+  {id:36,dim:"E", rev:false,text:"即使在很大的壓力下，我仍能維持工作品質。"},
+  {id:37,dim:"E", rev:false,text:"遇到棘手或不愉快的情境，我能撐到把事情處理完。"},
+  {id:38,dim:"E", rev:true, text:"環境變吵雜或情緒緊繃時，我的工作效率會明顯下降。"},
+  {id:39,dim:"E", rev:false,text:"被客戶或他人情緒影響時，我能很快調整、繼續工作。"},
+  {id:40,dim:"E", rev:false,text:"連續加班或長時間高強度工作，我能撐得住。"},
+  {id:41,dim:"F", rev:false,text:"一個人安靜地把工作做完，對我來說是舒服的狀態。"},
+  {id:42,dim:"F", rev:false,text:"我能長時間獨立作業，不太需要旁邊有人陪伴。"},
+  {id:43,dim:"F", rev:true, text:"我習慣邊和同事討論邊工作，這樣比較有動力。"},
+  {id:44,dim:"F", rev:false,text:"自己安排工作節奏，比團隊一起做更適合我。"},
+  {id:45,dim:"F", rev:true, text:"獨自一個人工作太久，我會覺得有點孤單。"},
+  {id:46,dim:"G", rev:false,text:"主管交辦的事情，我會盡量按照他希望的方式去做。"},
+  {id:47,dim:"G", rev:false,text:"我重視和上司之間的和諧，不會輕易在公開場合反對他。"},
+  {id:48,dim:"G", rev:true, text:"如果我覺得規定不合理，我會直接挑戰它。"},
+  {id:49,dim:"G", rev:false,text:"我會留意組織裡不成文的規矩，盡量配合。"},
+  {id:50,dim:"G", rev:false,text:"和同事意見不合時，我會優先尋求不傷感情的解法。"},
+  {id:51,dim:"L", rev:false,text:"我從來沒有對任何人說過謊。"},
+  {id:52,dim:"L", rev:false,text:"我做的每一個決定，事後回想都覺得是正確的。"},
+  {id:53,dim:"L", rev:false,text:"我從來不會在工作中感到不耐煩或情緒低落。"},
+  {id:54,dim:"L", rev:false,text:"我每一次承諾的事情，毫無例外地都有做到。"},
+  {id:55,dim:"L", rev:false,text:"我對任何同事或朋友，從來沒有過負面的想法。"}
+];
+
+
+const DIM_INFO = {
+  "A1":{name:"督導性",desc:"願意承擔指揮、督導他人的責任"},
+  "A2":{name:"說服性",desc:"能說服他人接受意見或方案"},
+  "A3":{name:"親和性",desc:"能與他人和睦相處、建立關係"},
+  "A4":{name:"表達性",desc:"能清楚表達想法、意見與情感"},
+  "B": {name:"優柔猶豫",desc:"高分代表決策時較易猶豫、反覆"},
+  "C": {name:"審慎精確",desc:"做事力求精確、重視細節與流程"},
+  "D": {name:"偏好單純",desc:"高分偏好重複穩定；低分偏好多樣"},
+  "E": {name:"堅忍犯難",desc:"壓力或惡劣環境下仍能持續執行"},
+  "F": {name:"獨處自為",desc:"能獨立作業，不依賴旁人陪伴"},
+  "G": {name:"世故順從",desc:"配合指示、維持人際和諧"}
+};
+
+const LIKERT = [
+  {v:1,lbl:"非常<br>不符合"},{v:2,lbl:"不太<br>符合"},{v:3,lbl:"普通"},
+  {v:4,lbl:"還算<br>符合"},{v:5,lbl:"非常<br>符合"}
+];
+
+const SVG_Q = {
+  10: `<svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg" width="280">
+    <rect x="20" y="20" width="80" height="80" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="10" y="65" font-size="13" fill="#1B3A5C" font-family="serif">6</text>
+    <text x="32" y="18" font-size="12" fill="#1B3A5C">X</text>
+    <text x="90" y="18" font-size="12" fill="#1B3A5C">Y</text>
+    <text x="10" y="114" font-size="12" fill="#1B3A5C">W</text>
+    <text x="90" y="114" font-size="12" fill="#1B3A5C">Z</text>
+    <polygon points="180,20 240,110 135,110" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="204" y="75" font-size="13" fill="#1B3A5C">9</text>
+    <text x="195" y="18" font-size="12" fill="#1B3A5C">S</text>
+    <text x="132" y="125" font-size="12" fill="#1B3A5C">R</text>
+    <text x="238" y="125" font-size="12" fill="#1B3A5C">T</text>
+    <rect x="220" y="96" width="10" height="10" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+  </svg>`,
+  11: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" width="300">
+    <text x="8" y="55" font-size="12" fill="#4A5468">這</text>
+    <path d="M35,30 L35,70 L55,70 L55,50 L45,50 L45,30 Z" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="78" y="55" font-size="12" fill="#4A5468">對</text>
+    <path d="M100,50 L120,50 L120,70 L130,70 L130,50 L110,50 L110,40" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <path d="M115,65 Q125,72 130,65" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="8" y="130" font-size="12" fill="#4A5468">因此這</text>
+    <path d="M72,110 L72,150 L92,150 L92,130" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <path d="M72,130 L52,130 L52,150 L72,150" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="115" y="130" font-size="12" fill="#4A5468">對</text>
+    <text x="8" y="192" font-size="12" fill="#4A5468">A</text>
+    <path d="M22,175 L42,175 L42,185 L32,185 L32,195 L22,195 Z" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="80" y="192" font-size="12" fill="#4A5468">B</text>
+    <path d="M94,175 L114,175 L114,185 L124,185 L124,195 L114,195 L114,185" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="152" y="192" font-size="12" fill="#4A5468" font-weight="bold">C●</text>
+    <path d="M178,175 L178,195 L198,195 L198,185 L188,185 L188,175 Z" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="230" y="192" font-size="12" fill="#4A5468">D</text>
+    <path d="M244,175 L244,185 L254,185 L254,175 M244,185 L254,195" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+  </svg>`,
+  22: `<svg viewBox="0 0 320 195" xmlns="http://www.w3.org/2000/svg" width="300">
+    <text x="5" y="50" font-size="12" fill="#4A5468">這</text>
+    <rect x="28" y="20" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="55" y="20" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="28" y="47" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="55" y="47" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="88" y="50" font-size="12" fill="#4A5468">對</text>
+    <rect x="108" y="20" width="50" height="50" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="108" cy="20" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="158" cy="20" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="108" cy="70" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="158" cy="70" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="5" y="130" font-size="12" fill="#4A5468">因此這</text>
+    <rect x="75" y="103" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="102" y="103" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="75" y1="103" x2="102" y2="125" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="102" y1="103" x2="75" y2="125" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="75" y="130" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="102" y="130" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="138" y="130" font-size="12" fill="#4A5468">對</text>
+    <text x="5" y="188" font-size="11" fill="#4A5468">A</text>
+    <circle cx="28" cy="178" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="50" cy="178" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="28" cy="188" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="50" cy="188" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="28" y1="178" x2="50" y2="188" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="50" y1="178" x2="28" y2="188" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="68" y="188" font-size="11" fill="#4A5468" font-weight="bold">B●</text>
+    <rect x="84" y="170" width="40" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="84" y1="170" x2="124" y2="192" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="124" y1="170" x2="84" y2="192" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="136" y="188" font-size="11" fill="#4A5468">C</text>
+    <rect x="150" y="170" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="177" y="170" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="150" y1="170" x2="177" y2="192" stroke="#1B3A5C" stroke-width="1.5"/>
+    <line x1="177" y1="170" x2="150" y2="192" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="210" y="188" font-size="11" fill="#4A5468">D</text>
+    <rect x="224" y="170" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="251" y="170" width="22" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="224" y="170" width="50" height="22" fill="none" stroke="#1B3A5C" stroke-width="1"/>
+  </svg>`,
+  30: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" width="300">
+    <text x="5" y="55" font-size="12" fill="#4A5468">這</text>
+    <rect x="28" y="25" width="60" height="55" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="88" y="55" font-size="12" fill="#4A5468">對</text>
+    <rect x="108" y="22" width="60" height="60" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <circle cx="138" cy="22" r="8" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="138" cy="82" r="8" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="5" y="130" font-size="12" fill="#4A5468">因此這</text>
+    <path d="M78,105 Q88,90 98,105 Q108,120 98,130 Q88,140 78,130 Q68,120 78,105 Z" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="118" y="130" font-size="12" fill="#4A5468">對</text>
+    <text x="5" y="193" font-size="11" fill="#4A5468">A</text>
+    <rect x="20" y="168" width="45" height="22" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="42" cy="168" r="6" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="42" cy="190" r="6" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="75" y="193" font-size="11" fill="#4A5468" font-weight="bold">B●</text>
+    <path d="M95,175 Q105,162 115,175 Q125,188 115,193 Q105,198 95,193 Q85,188 95,175 Z" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <path d="M105,182 Q110,170 118,178 Q126,186 118,192" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="137" y="193" font-size="11" fill="#4A5468">C</text>
+    <path d="M152,175 Q162,162 172,175 Q182,188 172,193 Q162,198 152,193 Q142,188 152,175 Z" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <text x="188" y="193" font-size="11" fill="#4A5468">D</text>
+    <path d="M204,175 Q214,162 224,175 Q234,188 224,193 Q214,198 204,193 Q194,188 204,175 Z" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <circle cx="214" cy="182" r="5" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+  </svg>`,
+  // Q43/44 shared diagram
+  43: `<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" width="240">
+    <circle cx="130" cy="100" r="90" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <polygon points="130,20 50,155 210,155" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <rect x="70" y="75" width="120" height="75" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="122" y="45" font-size="14" fill="#1B3A5C" font-weight="bold">3</text>
+    <text x="148" y="45" font-size="14" fill="#1B3A5C" font-weight="bold">5</text>
+    <text x="170" y="80" font-size="14" fill="#1B3A5C" font-weight="bold">6</text>
+    <text x="50" y="120" font-size="14" fill="#1B3A5C" font-weight="bold">1</text>
+    <text x="118" y="118" font-size="14" fill="#1B3A5C" font-weight="bold">4</text>
+    <text x="185" y="130" font-size="14" fill="#1B3A5C" font-weight="bold">2</text>
+    <text x="118" y="145" font-size="14" fill="#1B3A5C" font-weight="bold">7</text>
+    <text x="118" y="175" font-size="14" fill="#1B3A5C" font-weight="bold">8</text>
+  </svg>`,
+  48: `<svg viewBox="0 0 290 270" xmlns="http://www.w3.org/2000/svg" width="270">
+    <text x="5" y="14" font-size="10" fill="#4A5468">規律：每列黑桃數遞減，且位置下移</text>
+    <rect x="10" y="20" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="25" y="38" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="100" y="20" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="115" y="38" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="190" y="20" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="215" y="48" font-size="15" fill="#1B3A5C">♠</text>
+    <rect x="10" y="75" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="25" y="93" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="100" y="75" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="115" y="103" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="190" y="75" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="215" y="103" font-size="15" fill="#1B3A5C">♠</text>
+    <rect x="10" y="130" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="25" y="148" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="100" y="130" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1"/>
+    <text x="115" y="158" font-size="15" fill="#1B3A5C">♠♠</text>
+    <rect x="190" y="130" width="75" height="45" fill="none" stroke="#8A93A6" stroke-width="1" stroke-dasharray="5,3"/>
+    <text x="215" y="162" font-size="22" fill="#1B3A5C" font-weight="bold">?</text>
+    <text x="5" y="205" font-size="10" fill="#4A5468">A: 右上♠♠  B: 置中♠  C: 右下♠♠  D: 右上♠  E: 右下♠  F: 左下♠♠</text>
+  </svg>`,
+  49: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" width="180">
+    <rect x="10" y="10" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="65" y="10" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="120" y="10" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="10" y="50" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="65" y="50" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5"/>
+    <rect x="120" y="50" width="50" height="35" fill="none" stroke="#1B3A5C" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <text x="29" y="33" font-size="16" fill="#1B3A5C" font-weight="bold">A</text>
+    <text x="84" y="33" font-size="16" fill="#1B3A5C" font-weight="bold">D</text>
+    <text x="139" y="33" font-size="16" fill="#1B3A5C" font-weight="bold">H</text>
+    <text x="31" y="73" font-size="16" fill="#1B3A5C" font-weight="bold">1</text>
+    <text x="86" y="73" font-size="16" fill="#1B3A5C" font-weight="bold">4</text>
+    <text x="139" y="73" font-size="22" fill="#1B3A5C" font-weight="bold">?</text>
+  </svg>`,
+  50: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="180">
+    <polygon points="100,10 130,75 195,75 145,115 162,180 100,140 38,180 55,115 5,75 70,75" fill="none" stroke="#1B3A5C" stroke-width="2"/>
+    <text x="91" y="52" font-size="15" fill="#1B3A5C" font-weight="bold">6</text>
+    <text x="151" y="108" font-size="15" fill="#1B3A5C" font-weight="bold">12</text>
+    <text x="118" y="155" font-size="15" fill="#1B3A5C" font-weight="bold">20</text>
+    <text x="55" y="155" font-size="15" fill="#1B3A5C" font-weight="bold">30</text>
+    <text x="24" y="108" font-size="18" fill="#1B3A5C" font-weight="bold">?</text>
+  </svg>`
+};
+
+// Logic questions full set
+const LOGIC_FULL = [
+  {id:1, text:"若兩個冰淇淋定價為 8 分錢，那 80 分錢可以買幾個冰淇淋呢？", opts:["160","16","20","64","6"], ans:"C"},
+  {id:2, text:"下面一系列的數目中：1、6、2、7、3、8、4、9、5、9 有一個數目沒按順序，哪一個數字是不正確的？", opts:["7","9","10","12","6"], ans:"B"},
+  {id:3, text:"一般而言，用什麼來判斷一個人的個性是比較安全？", opts:["財富","外表","聲音","行動","鞋子"], ans:"D"},
+  {id:4, text:"笨拙的相反是？", opts:["強壯","健康","美麗","慢","靈巧"], ans:"E"},
+  {id:5, text:"月亮與地球的關聯有如地球與＿＿＿的關聯。", opts:["金星","雲","太陽","星星","宇宙"], ans:"C"},
+  {id:6, text:"若第一、二句是真的，則第三句是？\n①George 比 Bill 老。\n②Harry 比 George 老。\n③Bill 比 Harry 年輕。", opts:["真","假","不確定"], ans:"A"},
+  {id:7, text:"下面的五個字中哪一個最不像其他四個？", opts:["飛速","敏捷","迅速","跑","快"], ans:"D"},
+  {id:8, text:"下面哪個字在字典上是第一個出現？", opts:["Forgo","Furours","Failure","Fast","Fire"], ans:"C"},
+  {id:9, text:"若一隻狗可以在 1/5 秒跑 10 尺，在 20 秒內它跑幾尺呢？", opts:["500","350","2500","1000","250"], ans:"D"},
+  {id:10, text:"若下圖中正方形 XYZW 之面積等於 △RST 之面積，求 RT 長？", opts:["2","24/9","4","48/9","8"], ans:"C", img:10},
+  {id:11, text:"根據圖示的對應關係，「因此這」應選哪個選項？", opts:["A","B","C","D"], ans:"C", img:11},
+  {id:12, text:"討論總是包括", opts:["爭吵","辦公室","主席","聽眾","主題"], ans:"E"},
+  {id:13, text:"若第一、二句是真的，則第三句是？\n①沒有太多的練習，一個人不能成為冠軍游泳者。\n②Jim 常練習游泳。\n③Jim 會成為冠軍游泳者。", opts:["真的","假的","不確定"], ans:"C"},
+  {id:14, text:"下面列出的字中，有幾個字可以從「TRIANGLES」的字母（使用任何字母任何次數）所拼成的？\nFeeling, greatest, glorious, relating, greasingess, trials, reinstate", opts:["3","6","7","5","4"], ans:"B"},
+  {id:15, text:"下面哪一個字與「慢」的關聯，有如「多」與「少」的關聯？", opts:["停止","每一個","去","多餘","快"], ans:"E"},
+  {id:16, text:"「偶而」的相反是", opts:["很少","週期性地","頻繁地","從不","可變動地"], ans:"C"},
+  {id:17, text:"一部電影與照片的關聯，有如池塘與＿＿＿的關聯。", opts:["游泳","瀑布","遊艇","魚","水"], ans:"E"},
+  {id:18, text:"在一個派對裡總是有", opts:["飲料","遊戲","客人","餐館","侍者"], ans:"C"},
+  {id:19, text:"時鐘與時間的關聯，有如秤與＿＿＿的關聯。", opts:["重的","動作","重量","盎司","量重器"], ans:"C"},
+  {id:20, text:"若下面的第一及第二句話是事實的話，第三句則是？\n①所有學生都通過考試。\n②John 沒有通過考試。\n③John 是學生。", opts:["真實的","假的","不確定"], ans:"B"},
+  // 正職版獨有 Q21-50
+  {id:21, text:"若以下的這些字重新排列，而使它成為一個好的句子，哪個字會是這個句子的第二個字的開頭？\nman two have legs most", opts:["A","T","M","L","H"], ans:"B"},
+  {id:22, text:"根據圖示的對應關係，「因此這」應選哪個選項？", opts:["A","B","C","D"], ans:"B", img:22},
+  {id:23, text:"一個父親總是比他的兒子＿＿呢？", opts:["較高","較慢","較老","較聰明","較活躍"], ans:"C"},
+  {id:24, text:"什麼與圓球的關聯，有如方型與立方體的關聯？", opts:["邊","圓形","三角形","角度","範圍"], ans:"B"},
+  {id:25, text:"哪些字對的哪一對最不像其他的三對呢？", opts:["悲傷–憐憫","美麗–醜","真理–謊言","給–拿"], ans:"A"},
+  {id:26, text:"這兩個字「需要的」及「想要的」意義是", opts:["相反","相同","既不相同也不相反"], ans:"C"},
+  {id:27, text:"地球是宇宙中心的這個想法是", opts:["天文的","聰明的","顛覆的","狹隘的","可敬的"], ans:"D"},
+  {id:28, text:"13.5 碼的電線要 $1.35，那 10.5 碼要花多少錢？", opts:["$1.25","$1.05","75分錢","$1.47","57分錢"], ans:"B"},
+  {id:29, text:"在這一系列中，數字由左至右哪一個數字是最早出現第二次的？\n756489106099765841902", opts:["5","1","0","6","7"], ans:"E"},
+  {id:30, text:"根據圖示的對應關係，「因此這」應選哪個選項？", opts:["A","B","C","D"], ans:"B", img:30},
+  {id:31, text:"若下面的第一、二句子是真的，則第三句是？\n①有些我們認識的人是醫師。\n②有些我們認識的人是男的。\n③有些我們認識的人是男醫師。", opts:["真實的","假的","不確定"], ans:"C"},
+  {id:32, text:"如果一個父親走 10 呎的同時，一個嬰兒可以爬 4 呎，若嬰兒爬 6 呎，那麼父親可以走多少呎？", opts:["12","8","15","18","20"], ans:"C"},
+  {id:33, text:"若一個句子沒有一個明確的意義，它可以說是", opts:["不公平","真","含糊的","可疑的","不正確"], ans:"C"},
+  {id:34, text:"下面哪一個是個性的特點？", opts:["順暢","名聲","地位","退縮","權力"], ans:"D"},
+  {id:35, text:"下面的一系列中，有一個數字是錯的：2、12、4、9、8、6、16、4，那個數字應該是什麼才正確？", opts:["11","3","5","9","10"], ans:"B"},
+  {id:36, text:"若一條繩子由 72 英吋縮水為 66 英吋，那麼一條 96 英吋的繩子會縮成幾吋呢？", opts:["92","48","88","90","76"], ans:"C"},
+  {id:37, text:"若在文字上方放置一面鏡子，請問下列的五個選項中，何者的鏡像看起來跟原本幾乎是一樣的？", opts:["BEET","MAMA","TOOK","DEED","SAT"], ans:"D"},
+  {id:38, text:"老虎跟以下哪種動物演化上較接近？", opts:["驢子","大象","狼","貓","斑馬"], ans:"D"},
+  {id:39, text:"下面五個字中哪一個字可使下面變成真的句子？\n教師＿＿比他們的學生聰明。", opts:["總是","從不","很多","通常","很少的"], ans:"D"},
+  {id:40, text:"下面一系列中有一個號碼是錯的：2、4、8、16、32、60、128，那個號碼應該是什麼？", opts:["3","9","18","64","96"], ans:"D"},
+  {id:41, text:"若腳踏車往北騎，時速為一小時 15 公里，而當時風速為每一小時 30 公里往南吹，則腳踏車往南騎，時速為一小時 15 公里。", opts:["真","假","不確定"], ans:"C"},
+  {id:42, text:"若有一條線被剪，以至於其中一條是另一條的 2/3 長，若整條線是 40 碼長，那短一點的那條是多長呢？", opts:["36 1/3","16","18","23 2/3","24"], ans:"B"},
+  {id:43, text:"哪個數字在圈圈也在三角形之內，但不在方形之內？（見圖）", opts:["1","2","3","4","5"], ans:"C", img:43},
+  {id:44, text:"有幾個數字只在兩個幾何圖形內（而且只有兩個）？（見上圖）", opts:["1","2","3","4","5"], ans:"B", img:43},
+  {id:45, text:"蘇格拉底是一個哲學家。（若敘述為真）\n所有的哲學家都喜歡思考。（若敘述為真）\n所以，蘇格拉底喜歡思考。\n此推論是否正確？", opts:["正確","錯誤"], ans:"A"},
+  {id:46, text:"每當小王在這裡，小李也會在這裡。（若敘述為真）\n推論：若今天小王不在這裡，則小李也不在這裡。\n此推論是否正確？", opts:["正確","錯誤"], ans:"B"},
+  {id:47, text:"①羅密歐說所有人都喜歡朱麗葉。\n②羅密歐所有的說話都是假的。\n若①②均為真，則沒有人喜歡朱麗葉。此推論是否正確？", opts:["正確","錯誤"], ans:"A"},
+  {id:48, text:"問號處填什麼最合理？（見圖）", opts:["A","B","C","D","E","F"], ans:"E", img:48},
+  {id:49, text:"問號處填什麼最合理？（見圖：A=1, D=4, H=?）", opts:["8","10","6","12"], ans:"A", img:49},
+  {id:50, text:"問號處填什麼最合理？（見圖）", opts:["41","46","38","42"], ans:"D", img:50}
+];
+
+const LOGIC_CATS = {
+  math:[1,2,9,10,14,28,29,32,35,36,40,42,49,50],
+  logic:[6,11,13,20,21,31,41,45,46,47],
+  verbal:[4,5,7,8,15,16,17,19,24,25,26,27,34,39],
+  concept:[3,12,18,23,33,37,38],
+  spatial:[22,30,43,44,48,11]
+};
+
+
+// ===================== STATE =====================
+var role = null;
+var wtiAnswers = {};
+var logicAnswers = {};
+var candidateName = '';
+var candidateJobRole = '';
+var logicTimer = null;
+var logicSecondsLeft = 0;
+var wtiTimer = null;
+var wtiSecondsLeft = 0;
+
+// ===================== NAVIGATION =====================
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function selectRole(r) {
+  role = r;
+  document.querySelectorAll('.role-btn').forEach(function(b){ b.classList.remove('selected'); });
+  document.getElementById('btn-' + r).classList.add('selected');
+  var btn = document.getElementById('btn-role-next');
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'auto';
+}
+
+function goToInfo() { goPage('page-info'); }
+
+function startWTI() {
+  candidateName = document.getElementById('inp-name').value.trim();
+  candidateJobRole = document.getElementById('inp-role').value.trim();
+  if (!candidateName) {
+    var inp = document.getElementById('inp-name');
+    inp.style.borderColor = '#9B312B';
+    inp.style.background = '#FBEAE8';
+    inp.placeholder = '⚠ 姓名為必填項目';
+    inp.focus();
+    return;
+  }
+  renderWTI();
+  goPage('page-wti');
+  startWTITimer();
+}
+
+function startWTITimer() {
+  wtiSecondsLeft = 25 * 60;
+  if (wtiTimer) clearInterval(wtiTimer);
+  updateWTITimerDisplay();
+  wtiTimer = setInterval(function() {
+    wtiSecondsLeft--;
+    updateWTITimerDisplay();
+    if (wtiSecondsLeft <= 0) {
+      clearInterval(wtiTimer);
+      wtiTimer = null;
+      // Time up: auto go to logic intro (or submit if user wants to stop)
+      alert('氣質測驗時間到！系統將自動進入邏輯測驗。');
+      goToLogicIntro();
+    }
+  }, 1000);
+}
+
+function updateWTITimerDisplay() {
+  var el = document.getElementById('wti-timer-display');
+  var wrap = document.getElementById('wti-timer-wrap');
+  if (!el) return;
+  var s = Math.max(0, wtiSecondsLeft);
+  var m = Math.floor(s / 60);
+  var sec = s % 60;
+  el.textContent = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  if (wrap) {
+    if (s <= 60)       wrap.className = 'timer-wrap danger';
+    else if (s <= 120) wrap.className = 'timer-wrap warn';
+    else               wrap.className = 'timer-wrap';
+  }
+}
+
+function goToLogicIntro() {
+  if (wtiTimer) { clearInterval(wtiTimer); wtiTimer = null; }
+  var total = role === 'fulltime' ? 50 : 20;
+  var mins  = role === 'fulltime' ? 25 : 10;
+  document.getElementById('logic-q-count').textContent = total;
+  document.getElementById('logic-time').textContent = mins;
+  goPage('page-logic-intro');
+}
+
+function startLogic() {
+  renderLogic();
+  goPage('page-logic');
+  startLogicTimer();
+}
+
+// ===================== TIMER =====================
+function startLogicTimer() {
+  var mins = role === 'fulltime' ? 25 : 10;
+  logicSecondsLeft = mins * 60;
+  if (logicTimer) clearInterval(logicTimer);
+  updateTimerDisplay();
+  logicTimer = setInterval(function() {
+    logicSecondsLeft--;
+    updateTimerDisplay();
+    if (logicSecondsLeft <= 0) {
+      clearInterval(logicTimer);
+      logicTimer = null;
+      submitAssessment();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  var el = document.getElementById('logic-timer-display');
+  var wrap = document.getElementById('logic-timer-wrap');
+  if (!el) return;
+  var s = Math.max(0, logicSecondsLeft);
+  var m = Math.floor(s / 60);
+  var sec = s % 60;
+  el.textContent = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  if (wrap) {
+    if (s <= 60)       wrap.className = 'timer-wrap danger';
+    else if (s <= 120) wrap.className = 'timer-wrap warn';
+    else               wrap.className = 'timer-wrap';
+  }
+}
+
+// ===================== RENDER =====================
+function renderWTI() {
+  var area = document.getElementById('wti-area');
+  var html = '';
+  for (var i = 0; i < WTI_ITEMS.length; i++) {
+    var it = WTI_ITEMS[i];
+    var optsHtml = '';
+    for (var j = 0; j < LIKERT.length; j++) {
+      var o = LIKERT[j];
+      optsHtml += '<button class="opt-btn" onclick="pickWTI(' + it.id + ',' + o.v + ',this)">' +
+        '<span class="val">' + o.v + '</span>' +
+        '<span class="lbl">' + o.lbl + '</span>' +
+        '</button>';
+    }
+    html += '<div class="q-card" id="wti-card-' + it.id + '">' +
+      '<div class="q-head"><div class="q-num">' + it.id + '</div>' +
+      '<div class="q-text">' + it.text + '</div></div>' +
+      '<div class="opts-likert">' + optsHtml + '</div></div>';
+  }
+  area.innerHTML = html;
+}
+
+function pickWTI(qid, val, btn) {
+  wtiAnswers[qid] = val;
+  var card = document.getElementById('wti-card-' + qid);
+  card.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  card.classList.add('answered');
+  var done = Object.keys(wtiAnswers).length;
+  document.getElementById('wti-done').textContent = done;
+  document.getElementById('wti-fill').style.width = (done / 55 * 100) + '%';
+}
+
+function renderLogic() {
+  var items = role === 'fulltime' ? LOGIC_FULL : LOGIC_FULL.slice(0, 20);
+  var total = items.length;
+  document.getElementById('logic-total-label').textContent = total;
+  var letters = 'ABCDEF';
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var lines = it.text.split('\n');
+    var textHtml = lines[0];
+    for (var li = 1; li < lines.length; li++) {
+      textHtml += '<br><span style="color:var(--text-mid);font-size:.88rem">' + lines[li] + '</span>';
+    }
+    var imgHtml = '';
+    if (it.img && SVG_Q[it.img]) {
+      imgHtml = '<div class="q-img">' + SVG_Q[it.img] + '</div>';
+    }
+    var optsHtml = '';
+    for (var j = 0; j < it.opts.length; j++) {
+      var letter = letters[j];
+      optsHtml += '<button class="mc-btn" onclick="pickLogic(' + it.id + ',\'' + letter + '\',this)">' +
+        '<span class="mc-letter">' + letter + '.</span>' + it.opts[j] + '</button>';
+    }
+    html += '<div class="q-card" id="logic-card-' + it.id + '">' +
+      '<div class="q-head"><div class="q-num">' + it.id + '</div>' +
+      '<div class="q-text">' + textHtml + '</div></div>' +
+      imgHtml +
+      '<div class="opts-mc">' + optsHtml + '</div></div>';
+  }
+  document.getElementById('logic-area').innerHTML = html;
+}
+
+function pickLogic(qid, val, btn) {
+  logicAnswers[qid] = val;
+  var card = document.getElementById('logic-card-' + qid);
+  card.querySelectorAll('.mc-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  card.classList.add('answered');
+  var items = role === 'fulltime' ? LOGIC_FULL : LOGIC_FULL.slice(0, 20);
+  var done = Object.keys(logicAnswers).length;
+  document.getElementById('logic-done').textContent = done;
+  document.getElementById('logic-fill').style.width = (done / items.length * 100) + '%';
+}
+
+// ===================== SUBMIT =====================
+function submitEarly() {
+  if (!confirm('確定要提前送出測驗嗎？未作答的題目將視為空白。')) return;
+  submitAssessment();
+}
+
+function submitAssessment() {
+  if (logicTimer) { clearInterval(logicTimer); logicTimer = null; }
+  if (wtiTimer)   { clearInterval(wtiTimer);   wtiTimer = null;   }
+  var items = role === 'fulltime' ? LOGIC_FULL : LOGIC_FULL.slice(0, 20);
+  var wtiDone = Object.keys(wtiAnswers).length;
+  var logicDone = Object.keys(logicAnswers).length;
+  var now = new Date();
+  var dateStr = now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate();
+  var timeStr = (now.getHours()<10?'0':'') + now.getHours() + ':' + (now.getMinutes()<10?'0':'') + now.getMinutes();
+  var infoEl = document.getElementById('done-info');
+  if (infoEl) {
+    infoEl.innerHTML =
+      '應徵者：' + (candidateName||'未填寫') + (candidateJobRole ? ' · ' + candidateJobRole : '') + '<br>' +
+      '版本：' + (role==='fulltime'?'正職版':'兼職版') + '<br>' +
+      '完成時間：' + dateStr + ' ' + timeStr + '<br>' +
+      '氣質測驗：' + wtiDone + '/55 題 · 邏輯測驗：' + logicDone + '/' + items.length + ' 題';
+  }
+  goPage('page-result');
+  setTimeout(function(){ generateReport(); }, 600);
+}
+
+// ===================== SCORING =====================
+function computeWTI() {
+  var dimRaw = {};
+  for (var i = 0; i < WTI_ITEMS.length; i++) {
+    var it = WTI_ITEMS[i];
+    if (!dimRaw[it.dim]) dimRaw[it.dim] = [];
+    var raw = wtiAnswers[it.id] || 3;
+    dimRaw[it.dim].push(it.rev ? (6 - raw) : raw);
+  }
+  var r = {};
+  var keys = Object.keys(dimRaw);
+  for (var k = 0; k < keys.length; k++) {
+    var d = keys[k];
+    var arr = dimRaw[d];
+    var n = arr.length;
+    var sum = 0;
+    for (var x = 0; x < n; x++) sum += arr[x];
+    r[d] = { raw: sum, norm: Math.round(((sum - n) / (n * 4)) * 100) };
+  }
+  return r;
+}
+
+function computeLogic() {
+  var items = role === 'fulltime' ? LOGIC_FULL : LOGIC_FULL.slice(0, 20);
+  var correct = 0;
+  var cats = {math:0,mathT:0,logic:0,logicT:0,verbal:0,verbalT:0,concept:0,conceptT:0,spatial:0,spatialT:0};
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var ok = logicAnswers[it.id] === it.ans;
+    if (ok) correct++;
+    var catKeys = Object.keys(LOGIC_CATS);
+    for (var c = 0; c < catKeys.length; c++) {
+      var ck = catKeys[c];
+      if (LOGIC_CATS[ck].indexOf(it.id) !== -1) {
+        cats[ck + 'T']++;
+        if (ok) cats[ck]++;
+        break;
+      }
+    }
+  }
+  return { correct: correct, total: items.length, pct: Math.round(correct / items.length * 100), cats: cats };
+}
+
+function levelOf(n) {
+  if (n < 40) return { key: 'low', label: '低' };
+  if (n < 70) return { key: 'mid', label: '中' };
+  return { key: 'high', label: '高' };
+}
+
+// ===================== REPORT =====================
+function generateReport() {
+  var wti   = computeWTI();
+  var logic = computeLogic();
+  var items = role === 'fulltime' ? LOGIC_FULL : LOGIC_FULL.slice(0, 20);
+  var wtiDone   = Object.keys(wtiAnswers).length;
+  var logicDone = Object.keys(logicAnswers).length;
+  var now = new Date();
+  var dateStr = now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate();
+  var timeStr = (now.getHours()<10?'0':'') + now.getHours() + ':' + (now.getMinutes()<10?'0':'') + now.getMinutes();
+
+  // Compute summary
+  var lLvl = wti.L.norm >= 70 ? 'high' : wti.L.norm >= 50 ? 'mid' : 'low';
+  var lText = lLvl==='high' ? '偏高（作答可能美化，建議核實）' : lLvl==='mid' ? '中等（輕微傾向）' : '良好（結果可信）';
+
+  var pos = ['A1','A2','A3','A4','C','D','E','F','G'];
+  var ranked = pos.map(function(d){ return {d:d, n:wti[d].norm}; }).sort(function(a,b){ return b.n-a.n; });
+  var top = ranked.slice(0,3).filter(function(x){ return x.n>=60; });
+  var low = ranked.slice(-3).filter(function(x){ return x.n<40; });
+  var strengths = top.length ? top.map(function(x){ return DIM_INFO[x.d].name+'（'+x.n+'）'; }).join('、') : '各向度均衡，無特別突出傾向';
+  var cautions = [];
+  if (wti.B.norm >= 60) cautions.push('決策猶豫偏高（B='+wti.B.norm+'）');
+  if (wti.E.norm < 40)  cautions.push('抗壓性偏低（E='+wti.E.norm+'）');
+  if (low.length) cautions.push(low.map(function(x){ return DIM_INFO[x.d].name+'（'+x.n+'）'; }).join('、')+' 相對偏低');
+  if (!cautions.length) cautions.push('無特別需留意向度');
+
+  // Dim table rows
+  var allDims = ['A1','A2','A3','A4','B','C','D','E','F','G'];
+  var dimRows = '';
+  for (var i = 0; i < allDims.length; i++) {
+    var d = allDims[i];
+    var s = wti[d];
+    var info = DIM_INFO[d];
+    var lv = s.norm>=70?'高':s.norm>=40?'中':'低';
+    var numColor = s.norm>=70?'#1B3A5C':s.norm>=40?'#2C5282':'#444444';
+    var bgColor = i % 2 === 0 ? '#ffffff' : '#F4F6FB';
+    dimRows += '<tr style="background:' + bgColor + '">' +
+      '<td style="padding:8px 10px;font-size:12px;color:#333">' + d + '</td>' +
+      '<td style="padding:8px 10px;font-size:13px;font-weight:700;color:#111">' + info.name + '</td>' +
+      '<td style="padding:8px 10px;font-size:12px;color:#333">' + info.desc + '</td>' +
+      '<td style="padding:8px 10px;text-align:center;font-size:15px;font-weight:900;color:' + numColor + '">' + s.norm + '</td>' +
+      '<td style="padding:8px 10px;text-align:center;font-size:13px;font-weight:700;color:' + numColor + '">' + lv + '</td>' +
+      '</tr>';
+  }
+
+  // Cat rows
+  var catInfoArr = [{key:'math',name:'數學推理'},{key:'verbal',name:'語文理解'},{key:'logic',name:'邏輯推論'},{key:'concept',name:'概念判斷'}];
+  if (role === 'fulltime') catInfoArr.push({key:'spatial',name:'空間視覺'});
+  var catRows = '';
+  for (var ci = 0; ci < catInfoArr.length; ci++) {
+    var c = catInfoArr[ci];
+    if (logic.cats[c.key+'T'] === 0) continue;
+    var pct = Math.round(logic.cats[c.key] / logic.cats[c.key+'T'] * 100);
+    var clv = pct>=70?'高':pct>=45?'中':'低';
+    var cc = pct>=70?'#1A4D2E':pct>=45?'#1B3A5C':'#6B1A1A';
+    catRows += '<tr><td style="padding:7px 10px;font-size:13px;font-weight:700">'+c.name+'</td>' +
+      '<td style="padding:7px 10px;font-size:13px">'+logic.cats[c.key]+' / '+logic.cats[c.key+'T']+' 題</td>' +
+      '<td style="padding:7px 10px;text-align:center;font-size:13px;font-weight:700">'+pct+'%</td>' +
+      '<td style="padding:7px 10px;text-align:center;font-size:12px;font-weight:700;color:'+cc+'">'+clv+'</td></tr>';
+  }
+
+  // Tips
+  var tips = [];
+  if (wti.A1.norm >= 70) tips.push('督導性高 → 詢問：「你曾如何帶領一個團隊完成目標？遇到成員不配合時怎麼做？」');
+  if (wti.A1.norm < 40)  tips.push('督導性偏低 → 詢問：「如果你需要協調他人的工作，你通常怎麼做？」');
+  if (wti.B.norm >= 60)  tips.push('決策猶豫高 → 詢問：「描述一個你需要快速做決定的情境，結果如何？」');
+  if (wti.E.norm < 40)   tips.push('抗壓性偏低 → 詢問：「你在壓力最大的時候怎麼維持工作效率？」');
+  if (wti.F.norm >= 70)  tips.push('獨處自為高 → 確認：「此職位需高度協作，您能否適應頻繁的團隊合作？」');
+  if (wti.G.norm < 40)   tips.push('世故順從偏低 → 詢問：「當你不認同主管的決定時，你通常如何處理？」');
+  if (logic.pct < 45)    tips.push('邏輯偏弱 → 面試時加簡短情境推理題，觀察即時反應。');
+  if (!tips.length)      tips.push('整體均衡 → 可詢問：「你最近一份工作中最具挑戰的任務是什麼，你如何克服？」');
+  var tipsHtml = '';
+  for (var ti = 0; ti < tips.length; ti++) {
+    tipsHtml += '<li style="margin-bottom:8px;font-size:13px;line-height:1.7;color:#111">'+tips[ti]+'</li>';
+  }
+
+  var lWarnStyle = lLvl==='high' ? 'background:#FBEAE8;border-left:3px solid #9B312B;color:#7A1F1F' :
+                   lLvl==='mid'  ? 'background:#FDF3E0;border-left:3px solid #C9973A;color:#7A5010' :
+                                   'background:#E4F1EA;border-left:3px solid #2D7A4F;color:#1D5C38';
+  var lWarnMsg  = lLvl==='high' ? '⚠ 虛飾量表偏高，作答可能過度美化，建議面試深入核實各項結果。' :
+                  lLvl==='mid'  ? 'ℹ 有輕微社會期許傾向，判讀各向度時請保留適度彈性。' :
+                                  '✓ 作答誠實度良好，各向度結果可信。';
+  var logicColor = logic.pct>=70?'#2D7A4F':logic.pct>=45?'#1B3A5C':'#9B312B';
+
+  var reportHTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">' +
+    '<title>面試評估報告 - ' + (candidateName||'未知') + ' - ' + dateStr.replace(/\//g,'') + '</title>' +
+    '<style>' +
+    'body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;padding:0;background:#fff;color:#111;font-size:13px}' +
+    '.page{max-width:800px;margin:0 auto;padding:24px 32px}' +
+    '.hdr{border:2px solid #1B3A5C;border-radius:8px;padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-start}' +
+    '.hdr h1{font-size:20px;margin:0 0 6px;font-weight:900;color:#1B3A5C}' +
+    '.hdr .meta{font-size:12px;color:#333;line-height:1.8}' +
+    '.hdr .badge{border:2px solid #1B3A5C;color:#1B3A5C;font-size:12px;font-weight:700;padding:4px 14px;border-radius:99px;white-space:nowrap}' +
+    '.section{margin-bottom:22px}' +
+    '.section-title{font-size:14px;font-weight:700;color:#1B3A5C;border-bottom:2px solid #1B3A5C;padding-bottom:6px;margin-bottom:12px}' +
+    '.summary-row{display:flex;gap:12px;margin-bottom:12px}' +
+    '.sum-card{flex:1;border:2px solid #1B3A5C;border-radius:6px;padding:14px 16px}' +
+    '.sum-card .slabel{font-size:11px;color:#333;font-weight:700;margin-bottom:4px;letter-spacing:.03em}' +
+    '.sum-card .sval{font-size:26px;font-weight:900}' +
+    '.sum-card .ssub{font-size:11px;color:#444;margin-top:3px}' +
+    '.warn-box{padding:10px 14px;border-radius:4px;font-size:12px;margin-bottom:14px;line-height:1.6;border:1.5px solid}' +
+    '.warn-ok{border-color:#2D7A4F;color:#1A4D2E}' +
+    '.warn-mid{border-color:#A06B10;color:#6B4400}' +
+    '.warn-high{border-color:#9B312B;color:#6B1A1A}' +
+    '.profile-box{border:1.5px solid #1B3A5C;border-left:4px solid #1B3A5C;border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:16px}' +
+    '.profile-box p{font-size:13px;color:#111;margin:4px 0;line-height:1.7}' +
+    'table{width:100%;border-collapse:collapse;font-size:12px}' +
+    'th{background:#1B3A5C;color:#fff;padding:8px 10px;text-align:left;font-size:12px;font-weight:700}' +
+    'td{padding:7px 10px;border-bottom:1px solid #D0D5E0;color:#111}' +
+    'tr:nth-child(even) td{background:#F4F6FB}' +
+    '.disc{border:1.5px solid #A06B10;border-left:4px solid #A06B10;border-radius:0 4px 4px 0;padding:10px 14px;font-size:11px;color:#5A3C08;margin-top:18px;line-height:1.7}' +
+    '@media print{body{margin:0}.page{padding:12mm 16mm}}' +
+    '</style></head><body><div class="page">' +
+    '<div class="hdr"><div>' +
+    '<h1>面試評估報告</h1>' +
+    '<div class="meta">' +
+    '<strong>' + (candidateName||'未填寫') + (candidateJobRole?' · '+candidateJobRole:'') + '</strong><br>' +
+    (role==='fulltime'?'正職版（WTI 55題 + 邏輯 50題）':'兼職版（WTI 55題 + 邏輯 20題）') + '<br>' +
+    dateStr + ' ' + timeStr + '　完成度：氣質 ' + wtiDone + '/55 · 邏輯 ' + logicDone + '/' + items.length +
+    '</div></div>' +
+    '<div class="badge">' + (role==='fulltime'?'正職版':'兼職版') + '</div></div>' +
+
+    '<div class="section"><div class="section-title">📊 評估摘要</div>' +
+    '<div class="summary-row">' +
+    '<div class="sum-card"><div class="slabel">邏輯正確率</div>' +
+    '<div class="sval" style="color:'+logicColor+'">'+logic.pct+'%</div>' +
+    '<div class="ssub">'+logic.correct+'/'+logic.total+' 題 · '+(logic.pct>=70?'高':logic.pct>=45?'中':'低')+'水準</div></div>' +
+    '<div class="sum-card"><div class="slabel">誠實度 L 量表</div>' +
+    '<div class="sval">'+wti.L.norm+'</div>' +
+    '<div class="ssub">'+lText+'</div></div>' +
+    '</div>' +
+    '<div class="warn-box" style="'+lWarnStyle+'">'+lWarnMsg+'</div>' +
+    '<div class="profile-box">' +
+    '<p><strong>突出特質：</strong>'+strengths+'</p>' +
+    '<p><strong>需留意：</strong>'+cautions.join('；')+'</p>' +
+    '</div></div>' +
+
+    '<div class="section"><div class="section-title">A. 人際效能 ／ B–G. 工作風格（WTI）</div>' +
+    '<table><tr><th style="width:60px">代碼</th><th style="width:100px">向度</th><th>描述</th><th style="width:70px;text-align:center">分數</th><th style="width:60px;text-align:center">等級</th></tr>' +
+    dimRows + '</table></div>' +
+
+    '<div class="section" style="page-break-before:always;padding-top:8px"><div class="section-title">🧠 邏輯能力分析</div>' +
+    '<table><tr><th>題型</th><th>答對題數</th><th>正確率</th><th>等級</th></tr>' +
+    catRows + '</table></div>' +
+
+    '<div class="section"><div class="section-title">💬 建議面試追問方向</div>' +
+    '<ul style="margin:0;padding-left:18px">' + tipsHtml + '</ul></div>' +
+
+    '<div class="disc"><strong>重要提醒：</strong>本報告為輔助評估工具，結果反映傾向而非能力好壞。最終人事決定應結合面試觀察與工作經歷綜合判斷，請勿單以本報告作為錄取依據。</div>' +
+    '</div></body></html>';
+
+  // Upload to Google Drive via Apps Script
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzE5xLOTfPTDob9P5DsyygNHwvCClqx93rGAT5PUyGvUNND5oAnUpw0ur43N5yGwqwfpA/exec';
+  var safeName = (candidateName || '未知').replace(/[^一-龥a-zA-Z0-9]/g, '');
+  var fileName = '面試評估報告_' + safeName + '_' + dateStr.replace(/\//g, '');
+
+  fetch(GAS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reportHTML: reportHTML, fileName: fileName })
+  }).then(function() {
+    // no-cors means we can't read response, but request was sent
+    console.log('Report sent to Google Drive');
+  }).catch(function(err) {
+    console.error('Failed to send report:', err);
+  });
+}
+
+function resetAll() {
+  if (!confirm('確定要清空所有答案重新開始嗎？')) return;
+  role = null; wtiAnswers = {}; logicAnswers = {};
+  candidateName = ''; candidateJobRole = '';
+  if (logicTimer) { clearInterval(logicTimer); logicTimer = null; }
+  if (wtiTimer)   { clearInterval(wtiTimer);   wtiTimer = null;   }
+  document.querySelectorAll('.role-btn').forEach(function(b){ b.classList.remove('selected'); });
+  var btn = document.getElementById('btn-role-next');
+  btn.style.opacity = '0.5'; btn.style.pointerEvents = 'none';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-role').value = '';
+  goPage('page-role');
+}
+</script>
+</body>
+</html>
